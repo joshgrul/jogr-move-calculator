@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="Calculate moving deposits, maximum binder, pickup and delivery payments. Choose your own line haul and card rates. Free, open source and private by design.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>JoGr · Moving Deposit Calculator</title>
+  <link rel="icon" href="jogr.png">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="quote.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 1 1 4.8 2c-1 .9-2 1-2 2.5M12 17h.01"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 9a9 9 0 1 1 .6 7M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.4M18 12h-.4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2h1"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM17 11h1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+</svg>
+<header class="top">
+  <nav class="wrap" aria-label="Quote tools">
+    <div class="logo"><img src="jogr.png" width="50" height="50" alt=""><b>JoGr</b><span>Move Calculator</span></div>
+    <div class="actions">
+      <button id="guide" class="plain" aria-label="How it works"><svg><use href="#i-help"/></svg><span>How it works</span></button>
+      <button id="history"><svg><use href="#i-history"/></svg>History<span id="count" hidden></span></button>
+      <button id="reset" class="primary"><svg><use href="#i-plus"/></svg>New quote</button>
+    </div>
+  </nav>
+</header>
+<noscript>Enable JavaScript in your browser to calculate a quote. All calculations run on this device.</noscript>
+<main class="wrap">
+  <form class="panel" id="details" novalidate autocomplete="off">
+    <div class="row panel-title">
+      <h1>Quote details</h1>
+      <button type="button" class="text-link" id="sample"><svg><use href="#i-file"/></svg>Try example</button>
+    </div>
+    <div class="row subhead"><h2>Move charges</h2>
+      <label class="currency"><span class="sr">Currency, amounts are not converted</span><select name="currency" id="currency"></select><svg><use href="#i-down"/></svg></label>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label for="subtotal">Carrier subtotal</label>
+        <div class="control"><span data-unit>$</span><input id="subtotal" name="subtotal" placeholder="0.00" inputmode="decimal" maxlength="18" required aria-describedby="e-subtotal"></div>
+        <small id="e-subtotal"></small>
+      </div>
+      <div class="field">
+        <label for="origin">Origin / destination</label>
+        <div class="control"><span data-unit>$</span><input name="origin" id="origin" placeholder="0.00" inputmode="decimal" maxlength="18" required aria-describedby="e-origin"></div>
+        <small id="e-origin"></small>
+      </div>
+      <div class="field">
+        <label for="discount">Discount <span>Optional</span></label>
+        <div class="control"><span data-unit>$</span><input name="discount" id="discount" placeholder="0.00" inputmode="decimal" maxlength="18" aria-describedby="e-discount"></div>
+        <small id="e-discount"></small>
+      </div>
+      <div class="field">
+        <label for="packing">Packing materials <span>Optional</span></label>
+        <div class="control"><span data-unit>$</span><input name="packing" id="packing" placeholder="0.00" inputmode="decimal" maxlength="18" aria-describedby="e-packing"></div>
+        <small id="e-packing"></small>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <fieldset>
+      <legend>Deposit method</legend>
+      <div class="method">
+        <label><input type="radio" name="method" value="card" checked><span><svg><use href="#i-card"/></svg>Credit card</span></label>
+        <label><input type="radio" name="method" value="check"><span><svg><use href="#i-check"/></svg>Check / cash</span></label>
+      </div>
+    </fieldset>
+    <div class="grid rates">
+      <div class="field">
+        <label for="lineRate">Line haul</label>
+        <div class="control"><input id="lineRate" name="lineRate" value="15" inputmode="decimal" maxlength="7" required aria-describedby="e-lineRate rateHint"><span>%</span></div>
+        <small id="e-lineRate"></small>
+      </div>
+      <div class="field">
+        <label for="cardRate">Card processing fee</label>
+        <div class="control"><input id="cardRate" name="cardRate" value="5" inputmode="decimal" maxlength="7" required aria-describedby="e-cardRate rateHint"><span>%</span></div>
+        <small id="e-cardRate"></small>
+      </div>
+    </div>
+    <p id="rateHint" class="note">Line haul comes out of the carrier subtotal. The card fee applies to the deposit only.</p>
+    <p class="warning" role="alert" id="warning" hidden></p>
+    <div class="action-tray">
+      <button type="button" id="save" class="primary" disabled><svg><use href="#i-save"/></svg>Save quote</button>
+      <button type="button" id="copy" disabled><svg><use href="#i-copy"/></svg>Copy summary</button>
+      <button type="button" id="print" aria-label="Print or save PDF" title="Print or save PDF" disabled><svg><use href="#i-print"/></svg></button>
+    </div>
+  </form>
+  <div class="results" id="results">
+    <section class="hero" aria-labelledby="totalTitle">
+      <svg class="art" viewBox="0 0 280 150" aria-hidden="true">
+        <defs>
+          <linearGradient id="boxSide" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#649bff"/><stop offset="1" stop-color="#325be7"/></linearGradient>
+          <linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f2faff"/><stop offset="1" stop-color="#96cbff"/></linearGradient>
+          <g id="wheel"><circle r="12" fill="#091638"/><circle r="7" fill="#5876b4"/><circle r="4" fill="#c6ebff"/></g>
+        </defs>
+        <g fill="none" stroke="#89baff" stroke-width="1.1" opacity=".26" stroke-linejoin="round">
+          <path d="M20 110h18V82h16v-7h13V54h20v50h14V66h8V42h7v-7h22v48h13V59h6v-7h18v51h20V38h15v-9l8-8 8 8v74h6V59h15v7h13v44h20M218 21V8M198 45h6m-6 8h6m-6 8h6M72 60v13m6-13v13M239 76h14m-14 6h14m-14 6h14"/>
+          <path d="M15 124h270M58 131h27m42 0h50m33 0h24M58 38h28m-49 5h31m69-22h24m-14-5h31"/>
+        </g>
+        <path d="M0 95h39m-14 7h30m-42 7h26" fill="none" stroke="#75adff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M33 76C22 11 122 8 128 46c4 20-28 13-18-5 14-20 52 1 68-17" stroke="#77dafa" stroke-dasharray="3 6" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+        <path fill="#7be4ff" fill-rule="evenodd" d="M182 7a10 10 0 0 0-10 10c0 7 10 17 10 17s10-10 10-17a10 10 0 0 0-10-10m0 6a4 4 0 1 1 0 8 4 4 0 1 1 0-8"/>
+        <ellipse cx="143" cy="123" rx="100" ry="4.2" fill="#041239" opacity=".52"/>
+        <path d="M54 99h166v16H54z" fill="#081538"/>
+        <path d="M57 53h109v53H52V58a5 5 0 0 1 5-5" fill="url(#boxSide)"/>
+        <path fill="#8cdfff" d="M54 54h111v3H52zM52 100h114v3H52z"/>
+        <path d="M171 67h22q5 0 9 5l15 19 7 4q3 2 3 7v8h-56z" fill="url(#cab)"/>
+        <path d="M177 73h16l14 17h-30z" fill="#142c68"/>
+        <path d="M178 74h11l-10 15h-1zm17 3 3 4-6 8h-6z" fill="#3656a2"/>
+        <path d="M177 95h7" stroke="#415d96" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M218 99h9v4h-9z" fill="#ffe381"/><path d="M213 108h17v6h-17zM47 108h23v6H47z" fill="#526eab"/>
+        <path d="M50 91h6v7h-6z" fill="#ffaf73"/>
+        <use href="#wheel" x="82" y="112"/><use href="#wheel" x="196" y="112"/>
+        <path fill="#b6ecff" d="M99 69l11-6 11 6-11 6z"/><path fill="#fff" d="M98 71l11 6v13l-11-6z"/><path fill="#8ed8ff" d="M111 77l11-6v13l-11 6z"/>
+        <path d="M104 66l12 6v7" fill="none" stroke="#436bea" stroke-width="2.5"/>
+      </svg>
+      <div class="hero-head">
+        <h2 id="totalTitle">Total move cost</h2>
+        <div id="total" class="total">$0.00</div>
+        <p id="state">Enter both move charges to start</p>
+      </div>
+      <div class="split" aria-hidden="true"><div id="fill"></div></div>
+      <div class="totals">
+        <div><h3><i></i>Required deposit</h3><strong id="deposit">$0.00</strong></div>
+        <div><h3><i></i>Remaining balance</h3><strong id="balance">$0.00</strong></div>
+      </div>
+      <div class="sr" aria-live="polite" id="announce"></div>
+    </section>
+    <section class="panel breakdown">
+      <h2>Payment breakdown</h2>
+      <div class="payments">
+        <div><span>At pickup</span><strong id="pickup">—</strong></div>
+        <svg viewBox="0 0 68 12" aria-hidden="true"><path d="M6 6h55" stroke-dasharray="2.5 4"/><circle cx="5" cy="6" r="3.2"/><path d="m57 2 5 4-5 4"/></svg>
+        <div><span>At delivery</span><strong id="delivery">—</strong></div>
+      </div>
+      <dl id="rows">
+        <div><dt>Line haul <span id="line-tag"></span></dt><dd><button data-copy="line" disabled><b id="line">—</b><svg><use href="#i-copy"/></svg></button></dd></div>
+        <div><dt>Binder <span>after discount</span></dt><dd><button data-copy="binder" disabled><b id="binder">—</b><svg><use href="#i-copy"/></svg></button></dd></div>
+        <div><dt id="feeTitle">Card processing fee</dt><dd><button data-copy="fee" disabled><b id="fee">—</b><svg><use href="#i-copy"/></svg></button></dd></div>
+        <div id="packingRow" hidden><dt>Packing materials</dt><dd><button data-copy="materials" disabled><b id="materials">—</b><svg><use href="#i-copy"/></svg></button></dd></div>
+      </dl>
+      <div class="limit">
+        <div class="row"><h3>Highest binder</h3><button data-copy="ceiling" disabled><b id="ceiling">—</b><svg><use href="#i-copy"/></svg></button></div>
+        <p class="note" id="limitHint">Enter a carrier subtotal to see the limit.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="wrap">
+  <span><svg><use href="#i-lock"/></svg>Saved quotes stay in this browser.</span>
+  <span><button id="about" class="text-link"><svg><use href="#i-code"/></svg>Open source</button><span>by Joshua Grullon</span></span>
+</footer>
+<dialog id="helpDialog" aria-labelledby="help-title">
+  <div class="row"><h2 id="help-title">How it works</h2><button class="close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p>Enter a positive carrier subtotal and the combined origin and destination charge. Enter 0 for no origin or destination charge. Set the rates to your company's terms.</p>
+  <h3>What goes into the deposit?</h3>
+  <p>Line haul is a percentage of the carrier subtotal. The binder is the origin and destination charge less the discount. Both go into the deposit.</p>
+  <p>For a card payment, divide their sum by one minus the fee rate to get the deposit. The fee covers processing on the full deposit, including the fee itself. Checks and cash have no fee.</p>
+  <h3>How much stays with the carrier?</h3>
+  <p>The subtotal less line haul stays with the carrier. Packing adds to this amount and to the total, leaving the deposit unchanged. Pickup and delivery split the remaining balance equally, with an odd cent going to pickup.</p>
+  <h3>What is the highest binder?</h3>
+  <p>The deposit must fit within the carrier balance before packing. The highest binder is the largest amount after discount that meets this limit, down to the cent.</p>
+  <h3>How do rates and currency work?</h3>
+  <p>New quotes keep your current rates and payment method. Reopening a quote restores its original settings. Changing the currency changes the label only. No exchange rates are applied.</p>
+</dialog>
+<dialog id="saveDialog" aria-labelledby="save-title">
+  <form id="saveForm">
+    <div class="row"><h2 id="save-title">Save quote</h2><button type="button" class="close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+    <label for="name">Quote name</label>
+    <input class="wide" id="name" maxlength="64" autocomplete="off" autofocus>
+    <p class="note" id="storageHint">Saved in this browser only. Anyone using this browser profile can view these quotes.</p>
+    <button type="submit" class="primary full">Save to history</button>
+  </form>
+</dialog>
+<dialog id="historyDialog" aria-labelledby="history-title">
+  <div class="row"><h2 id="history-title">Quote history</h2><button class="close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <input id="search" class="wide" type="search" aria-label="Search quotes" placeholder="Search by name or amount" autofocus>
+  <p class="note" id="historyHint">Select a quote to reopen it with the original rates.</p>
+  <ul id="entries"></ul>
+</dialog>
+<dialog id="aboutDialog" aria-labelledby="about-title">
+  <div class="row"><h2 id="about-title">JoGr Move Calculator</h2><button class="close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p>Built by Joshua Grullon for independent movers and teams. The calculator runs on your device. There are no accounts, tracking scripts or automatic quote uploads.</p>
+  <p>Released under the MIT License. Check the estimate against your own rates and agreement before sending it.</p>
+  <p class="resources"><a href="https://github.com/joshgrul/jogr-move-calculator" target="_blank" rel="noopener noreferrer">GitHub repository</a><a href="quote.js" download>Calculation source</a><a href="license.txt" download>MIT License</a><a href="OFL.txt" download>DM Sans license</a></p>
+</dialog>
+<dialog id="copyDialog" aria-labelledby="copy-title">
+  <div class="row"><h2 id="copy-title">Copy text</h2><button class="close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <p>Clipboard access is unavailable. Select and copy the text below.</p><textarea id="copyText" aria-label="Quote to copy" readonly rows="12"></textarea>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<section id="paper" aria-hidden="true"><div class="logo"><img src="jogr.png" alt="" width="50" height="50"><b>JoGr</b><span>Moving estimate</span></div><div id="document"></div></section>
+</body>
+</html>
